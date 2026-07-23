@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스토리보드를 영상으로 · Gemini(Veo) 이미지→영상 실습</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root{
+    --ink:#22201c; --ink-soft:#565049; --paper:#fbf7f0; --card:#ffffff;
+    --line:#e7ded1; --line-strong:#d8ccb9;
+    --accent:#c9622f; --accent-soft:#fbeade;
+    --sage:#4f7a5f; --sage-soft:#e7f0e9;
+    --blue:#2f6fb0; --blue-soft:#e5eef7; --amber:#e0a63c;
+    --shadow:0 1px 2px rgba(40,30,20,.05),0 6px 20px rgba(40,30,20,.06);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
+    color:var(--ink);background:var(--paper);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+  .wrap{max-width:940px;margin:0 auto;padding:0 22px 120px;}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(251,247,240,.86);backdrop-filter:saturate(180%) blur(10px);border-bottom:1px solid var(--line);}
+  .topbar-inner{max-width:940px;margin:0 auto;padding:10px 22px;display:flex;align-items:center;gap:14px;}
+  .topbar .brand{font-weight:700;font-size:14px;color:var(--ink-soft);letter-spacing:-.01em}
+  .topbar .brand b{color:var(--accent)}
+  .topbar .spacer{flex:1}
+  .btn{appearance:none;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:600;
+    padding:8px 14px;border-radius:999px;cursor:pointer;transition:transform .08s ease,box-shadow .15s ease,background .15s ease;box-shadow:var(--shadow);}
+  .btn:hover{transform:translateY(-1px);background:#fff}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary:hover{background:#b5551f}
+
+  header.hero{padding:52px 0 20px;}
+  .eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);padding:5px 12px;border-radius:999px;text-transform:uppercase;}
+  h1{font-size:38px;line-height:1.18;letter-spacing:-.02em;margin:16px 0 10px;font-weight:800}
+  .lead{font-size:17px;color:var(--ink-soft);max-width:720px;margin:0}
+  .meta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .chip{font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;color:var(--ink-soft);box-shadow:var(--shadow)}
+  .chip b{color:var(--ink)}
+
+  section{margin-top:40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 30px 32px;box-shadow:var(--shadow)}
+  .step-head{display:flex;align-items:baseline;gap:14px;margin:0 0 4px}
+  .step-num{flex:none;width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;align-self:center;box-shadow:var(--shadow)}
+  h2{font-size:25px;letter-spacing:-.02em;margin:0;font-weight:800}
+  h2 .sub{display:block;font-size:14px;font-weight:600;color:var(--accent);letter-spacing:.02em;margin-top:2px}
+  h3{font-size:18px;margin:26px 0 10px;font-weight:700;letter-spacing:-.01em}
+  h4{font-size:15px;margin:18px 0 8px;font-weight:700;color:var(--ink-soft)}
+  p{margin:10px 0}
+  .muted{color:var(--ink-soft)} .small{font-size:14px}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+  a:hover{border-bottom-color:var(--accent)}
+
+  .note{border-left:4px solid var(--amber);background:#fef8ea;border-radius:10px;padding:14px 16px;margin:16px 0;font-size:14.5px}
+  .note b{color:#9a7415}
+  .tip{border-left:4px solid var(--sage);background:var(--sage-soft);border-radius:10px;padding:14px 16px;margin:16px 0;font-size:14.5px}
+  .tip b{color:var(--sage)}
+  .final{border:2px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14.5px}
+  .final b{color:var(--accent)}
+
+  .sample{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0}
+  .sample .bar{background:var(--sage-soft);color:var(--sage);font-weight:700;font-size:13px;padding:9px 15px;letter-spacing:.02em}
+  .sample .body{padding:16px 18px;background:#fcfdfc}
+  .templ{border:1px dashed var(--accent);border-radius:12px;overflow:hidden;margin:14px 0}
+  .templ .bar{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;padding:9px 15px;letter-spacing:.02em}
+  .templ .body{padding:16px 18px}
+
+  .fill{min-height:30px;border-bottom:2px dotted var(--line-strong);padding:4px 4px 6px;color:var(--ink);outline:none;border-radius:4px}
+  .fill:focus{background:#fff8f2;border-bottom-color:var(--accent)}
+  .fill.box{min-height:64px;border:1.5px dashed var(--line-strong);border-radius:10px;background:#fdfbf8}
+  .fill.box:focus{background:#fff8f2;border-color:var(--accent)}
+  .fill:empty:before{content:attr(data-ph);color:#b7ad9e;font-weight:400}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#f5efe6;font-weight:700;font-size:13px;color:var(--ink-soft)}
+  td .fill{min-height:24px}
+  .cheat th{background:var(--blue-soft);color:var(--blue)}
+  .term th{background:var(--accent-soft);color:var(--accent)}
+  code,.mono{font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;font-size:13px;background:#f4efe7;padding:2px 6px;border-radius:5px}
+  .prompt-en{font-family:"SF Mono",ui-monospace,Consolas,monospace;font-size:13px;background:#f7f3ec;border-radius:8px;padding:11px 13px;margin:6px 0;color:#3c3730;white-space:pre-wrap;line-height:1.6}
+  .prompt-en .lbl{display:block;font-family:inherit;font-size:11px;font-weight:700;color:var(--blue);margin-bottom:3px;letter-spacing:.03em}
+
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 0}
+  .flow .node{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 8px;text-align:center;position:relative;box-shadow:var(--shadow)}
+  .flow .node.last{border-color:var(--accent);background:var(--accent-soft)}
+  .flow .node .n{font-size:11.5px;font-weight:800;color:var(--accent)}
+  .flow .node .t{font-size:13.5px;font-weight:700;margin-top:3px;letter-spacing:-.01em}
+  .flow .node .d{font-size:11px;color:var(--ink-soft);margin-top:3px;line-height:1.4}
+  .flow .node:not(:last-child):after{content:"\2192";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--line-strong);font-weight:700;z-index:1}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .scene-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start}
+  .scene-grid img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+  ul.clean,ol.clean{margin:10px 0;padding-left:20px}
+  ul.clean li,ol.clean li{margin:5px 0}
+  .kbd{font-size:12px;background:#efe8dd;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-weight:700}
+  .pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;letter-spacing:.02em}
+  .pill.cam{background:var(--blue-soft);color:var(--blue)} .pill.snd{background:var(--sage-soft);color:var(--sage)}
+  footer{margin-top:50px;text-align:center;color:var(--ink-soft);font-size:13px}
+
+  @media (max-width:720px){
+    h1{font-size:29px}
+    .flow{grid-template-columns:1fr 1fr}
+    .flow .node:after{display:none}
+    .grid2{grid-template-columns:1fr}
+    .scene-grid{grid-template-columns:1fr}
+    .card{padding:22px 18px 24px}
+  }
+  @media print{
+    :root{--shadow:none}
+    body{background:#fff;font-size:12pt}
+    .topbar,.no-print{display:none !important}
+    .wrap{max-width:none;padding:0}
+    .card{border:1px solid #ccc;break-inside:avoid;padding:18px}
+    section{margin-top:18px;break-inside:avoid}
+    header.hero{padding:10px 0}
+    .page-break{break-before:page}
+    a{color:var(--ink);border:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div class="topbar-inner">
+    <span class="brand">생성형 AI 동영상 · <b>이미지 → 영상</b></span>
+    <span class="spacer"></span>
+    <button class="btn primary" onclick="window.print()">인쇄 / PDF 저장</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">실습 워크북 · STEP 6</span>
+    <h1>스토리보드를 영상으로<br>Gemini로 이미지를 움직이게</h1>
+    <p class="lead">앞에서 만든 씬별 이미지(정지 화면)를 Gemini의 영상 생성(Veo)에 넣어 <b>8초짜리 움직이는 클립</b>으로 만듭니다. 이미지가 "무엇이 보이는지"는 이미 정해 두었으니, 이번에는 <b>"무엇이 어떻게 움직이는지"</b>만 프롬프트로 알려주면 됩니다.</p>
+    <div class="meta-row">
+      <span class="chip">도구 <b>Gemini · Veo 3.1</b></span>
+      <span class="chip">클립 <b>8초 · 소리 포함</b></span>
+      <span class="chip">비율 <b>16:9 또는 9:16(세로)</b></span>
+      <span class="chip">최종 결과물 <b>씬별 영상 클립 → 이어붙인 완성 영상</b></span>
+    </div>
+    <p class="small" style="margin-top:16px"><a href="index.html">← 이전 단계 · 스토리보드 만들기 (스토리 → 이미지)</a></p>
+  </header>
+
+  <!-- 어디까지 왔나 -->
+  <section>
+    <div class="card">
+      <h2>지금 어디까지 왔나</h2>
+      <p class="muted small">앞 워크북에서 <b>스토리보드(씬별 이미지)</b>까지 완성했습니다. 이번 시간에는 그 이미지들을 영상으로 바꿔 이어 붙입니다.</p>
+      <div class="flow">
+        <div class="node"><div class="n">앞 시간</div><div class="t">씬별 이미지</div><div class="d">S1~S5 정지 이미지 완성</div></div>
+        <div class="node"><div class="n">STEP 6-A</div><div class="t">움직임 프롬프트</div><div class="d">씬마다 어떻게 움직일지 설계</div></div>
+        <div class="node"><div class="n">STEP 6-B</div><div class="t">클립 생성</div><div class="d">Gemini로 8초 클립 5개</div></div>
+        <div class="node last"><div class="n">STEP 6-C · 최종</div><div class="t">이어붙이기</div><div class="d">컷 편집 → 완성 영상</div></div>
+      </div>
+      <div class="note" style="margin-top:18px"><b>핵심 한 줄</b> 이미지 생성은 "무엇이 보이는가"를 그리는 일이고, 이미지→영상은 "그 화면 안에서 <b>무엇이 어떻게 움직이는가</b>"를 지시하는 일입니다. 그래서 이번 프롬프트의 주인공은 <b>움직임</b>입니다.</div>
+    </div>
+  </section>
+
+  <!-- Gemini 기본 -->
+  <section class="page-break">
+    <div class="card">
+      <div class="step-head"><div class="step-num">6</div><h2>Gemini로 이미지→영상 만들기<span class="sub">기본 사용법과 알아둘 점</span></h2></div>
+      <p>Gemini 앱(또는 웹)에서 이미지를 올리고 움직임을 설명하면, <b>Veo</b> 모델이 8초짜리 영상 클립을 만들어 줍니다. 소리(빗소리·배경음 등)도 프롬프트로 함께 요청할 수 있습니다.</p>
+      <ol class="clean">
+        <li>Gemini 입력창의 <b>도구 메뉴에서 "동영상(Video)"</b>을 선택합니다.</li>
+        <li>영상으로 만들 <b>씬 이미지 한 장을 업로드</b>합니다.</li>
+        <li>아래에서 배울 <b>움직임 프롬프트</b>를 적습니다 (카메라·피사체·분위기·소리).</li>
+        <li>생성 → <b>8초 클립</b>이 나오면 확인하고, 마음에 안 들면 프롬프트를 조금 바꿔 다시 생성합니다.</li>
+      </ol>
+      <div class="grid2">
+        <div class="note" style="margin:8px 0"><b>알아둘 점 (2026년 기준)</b><br>· Veo 영상 생성은 <b>Google AI Pro/Ultra</b> 요금제에서 제공되고, 하루 생성 <b>개수 제한</b>이 있습니다.<br>· 만든 영상에는 <b>"Veo" 워터마크</b>와 보이지 않는 SynthID 표식이 들어갑니다.<br>· 앱 기본 화질은 <b>720p</b>, 세로(9:16) 영상도 지원합니다.</div>
+        <div class="tip" style="margin:8px 0"><b>실습 팁</b><br>· 생성 횟수가 제한적이니, <b>프롬프트를 먼저 종이/템플릿에 다 적어 두고</b> 한 번에 만드세요.<br>· 같은 이미지라도 결과가 매번 조금씩 다릅니다. <b>가장 잘 나온 것</b>을 고르면 됩니다.<br>· 세로 영상(쇼츠·릴스)용이면 <b>9:16</b>로, 일반 가로 영상은 <b>16:9</b>로 설정.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 움직임 프롬프트 공식 -->
+  <section class="page-break">
+    <div class="card">
+      <div class="step-head"><div class="step-num">A</div><h2>움직임 프롬프트 4요소<span class="sub">이 순서로 적으면 실패가 줄어든다</span></h2></div>
+      <p>이미지→영상 프롬프트는 아래 <b>네 가지 + 유지할 것</b>만 챙기면 됩니다. 문장으로 자연스럽게 이어 쓰면 됩니다.</p>
+      <table class="term">
+        <tr><th style="width:120px">요소</th><th>무엇을 적나</th><th style="width:200px">예시 표현</th></tr>
+        <tr><td>① 카메라 움직임</td><td>화면(카메라)이 어떻게 움직이는가</td><td>천천히 다가감 / 뒤로 물러남 / 고정</td></tr>
+        <tr><td>② 피사체 움직임</td><td>화면 안 인물·사물이 하는 동작</td><td>눈 깜빡임, 손 내밀기, 꼬리 까딱</td></tr>
+        <tr><td>③ 분위기·디테일</td><td>계속 흐르는 배경 움직임</td><td>비, 김(스팀), 불빛 일렁임, 물 반사</td></tr>
+        <tr><td>④ 소리</td><td>함께 넣을 소리·음악</td><td>빗소리, 골골 소리, 잔잔한 피아노</td></tr>
+        <tr><td>⑤ 유지할 것</td><td>움직이면 안 되는 부분</td><td>"건물·간판은 고정", "배경 그대로"</td></tr>
+      </table>
+
+      <h3>카메라 움직임 치트시트 (한 ↔ 영)</h3>
+      <table class="cheat">
+        <tr><th>움직임</th><th>영어 표현</th><th>언제 쓰나</th></tr>
+        <tr><td>고정</td><td><span class="mono">static / locked shot</span></td><td>대부분의 기본. 인물의 작은 동작만 보여줄 때</td></tr>
+        <tr><td>줌 인 (다가감)</td><td><span class="mono">slow push-in / zoom in</span></td><td>한 대상에 집중시킬 때 (감정 고조)</td></tr>
+        <tr><td>줌 아웃 (물러남)</td><td><span class="mono">slow pull-out / zoom out</span></td><td>맥락·주변을 보여줄 때, 엔딩</td></tr>
+        <tr><td>패닝 (좌우)</td><td><span class="mono">pan left / right</span></td><td>넓은 장면을 천천히 훑을 때</td></tr>
+        <tr><td>틸트 (상하)</td><td><span class="mono">tilt up / down</span></td><td>위아래로 시선을 옮길 때</td></tr>
+      </table>
+      <div class="tip"><b>속도는 항상 "천천히"</b> AI 영상은 움직임이 크면 형태가 뭉개지기 쉽습니다. <span class="mono">slowly</span>, <span class="mono">gently</span>, <span class="mono">subtle</span> 같은 말을 넣어 <b>작고 느린 움직임</b>으로 요청하세요.</div>
+    </div>
+  </section>
+
+  <!-- 5원칙 -->
+  <section>
+    <div class="card">
+      <h2>흔들리지 않는 5가지 원칙</h2>
+      <table>
+        <tr><th style="width:210px">원칙</th><th>이유</th></tr>
+        <tr><td>① 한 클립엔 <b>움직임 하나</b></td><td>카메라 줌 + 인물 이동 + 배경까지 한꺼번에 주면 왜곡(모핑)이 생깁니다. 8초엔 <b>작은 사건 하나</b>면 충분.</td></tr>
+        <tr><td>② <b>은은하고 느리게</b></td><td>과한 움직임은 얼굴·손이 망가지는 가장 큰 원인. 잔잔한 이야기일수록 미세한 움직임이 어울립니다.</td></tr>
+        <tr><td>③ <b>고정할 것</b>을 말하기</td><td>"배경은 그대로", "건물은 움직이지 않는다"를 넣으면 안정성이 크게 올라갑니다.</td></tr>
+        <tr><td>④ 클립 간 <b>톤 통일</b></td><td>같은 그림체 이미지 + 비슷한 속도·분위기로 만들어야 이어 붙였을 때 하나의 영상처럼 보입니다.</td></tr>
+        <tr><td>⑤ <b>소리도 프롬프트</b>로</td><td>Veo는 소리를 함께 만듭니다. 빗소리·골골 소리·피아노 등을 적어두면 완성도가 확 올라갑니다.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 씬별 샘플 -->
+  <section class="page-break">
+    <div class="card">
+      <div class="step-head"><div class="step-num">B</div><h2>씬별 움직임 프롬프트 (완성 샘플)<span class="sub">「비 오는 날의 빵집」 · 복사해서 바로 사용</span></h2></div>
+      <div class="final"><b>사용법</b> — 각 씬 이미지를 Gemini에 업로드하고, 아래 <b>움직임 프롬프트를 그대로 복사</b>해 붙여 생성하세요. 이미지 속 인물·배경은 그대로 두고 움직임만 더해집니다.</div>
+
+      <!-- S1 -->
+      <div class="sample">
+        <div class="bar">✔ S1 · 빵집 외경 → 영상 &nbsp;|&nbsp; <span class="pill cam">카메라 아주 느린 줌인</span></div>
+        <div class="body">
+          <div class="scene-grid">
+            <figure style="margin:0">
+              <img src="s1.jpg" alt="S1 빵집 외경" onerror="this.style.display='none';document.getElementById('m1f').style.display='block'">
+              <div id="m1f" class="note no-print" style="display:none">이미지 <b>s1.jpg</b> 를 이 HTML과 같은 폴더에 두면 표시됩니다.</div>
+            </figure>
+            <div>
+              <table style="margin-top:0">
+                <tr><th style="width:78px">카메라</th><td>빵집 정면으로 아주 천천히 다가감 (slow push-in)</td></tr>
+                <tr><th>피사체</th><td>(인물 없음)</td></tr>
+                <tr><th>분위기</th><td>비 계속, 유리에 빗방울, 창 불빛 일렁임, 젖은 바닥 반사</td></tr>
+                <tr><th>소리</th><td>잔잔한 빗소리 + 아주 먼 천둥</td></tr>
+                <tr><th>고정</th><td>건물·간판</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="prompt-en"><span class="lbl">복사용 프롬프트</span>카메라가 빵집 정면을 향해 아주 천천히 다가간다 (slow push-in). 비가 조용히 계속 내리고 유리창에는 빗방울이 흘러내린다. 창 안의 노란 불빛이 은은하게 일렁이고, 젖은 바닥에 불빛이 부드럽게 반사된다. 건물과 간판은 움직이지 않는다. 따뜻하고 고요한 분위기. 소리: 잔잔한 빗소리와 아주 먼 천둥.</div>
+        </div>
+      </div>
+
+      <!-- S2 -->
+      <div class="sample">
+        <div class="bar">✔ S2 · 창밖의 고양이 발견 → 영상 &nbsp;|&nbsp; <span class="pill cam">카메라 고정</span></div>
+        <div class="body">
+          <div class="scene-grid">
+            <figure style="margin:0">
+              <img src="s2.jpg" alt="S2 창밖의 고양이 발견" onerror="this.style.display='none';document.getElementById('m2f').style.display='block'">
+              <div id="m2f" class="note no-print" style="display:none">이미지 <b>s2.jpg</b> 를 이 HTML과 같은 폴더에 두면 표시됩니다.</div>
+            </figure>
+            <div>
+              <table style="margin-top:0">
+                <tr><th style="width:78px">카메라</th><td>고정 (static)</td></tr>
+                <tr><th>피사체</th><td>지민이 천천히 눈을 깜빡이고 살짝 고개 기울임 / 고양이 꼬리 까딱</td></tr>
+                <tr><th>분위기</th><td>유리창에 빗방울이 흐름, 비 계속</td></tr>
+                <tr><th>소리</th><td>부드러운 빗소리, 조용한 실내</td></tr>
+                <tr><th>고정</th><td>배경 진열대</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="prompt-en"><span class="lbl">복사용 프롬프트</span>카메라는 고정 (static). 여자 제빵사가 턱을 괸 채 창밖을 바라보며 천천히 눈을 깜빡이고 살짝 고개를 기울인다. 유리창 밖 젖은 고양이가 웅크린 채 꼬리를 살짝 까딱인다. 창에는 빗방울이 흐르고 비가 계속 내린다. 배경 진열대는 그대로. 잔잔하고 사려 깊은 분위기. 소리: 부드러운 빗소리, 조용한 실내.</div>
+        </div>
+      </div>
+
+      <!-- S3 -->
+      <div class="sample">
+        <div class="bar">✔ S3 · 문을 열어 손 내밀기 → 영상 &nbsp;|&nbsp; <span class="pill cam">카메라 고정(낮은 앵글)</span></div>
+        <div class="body">
+          <div class="scene-grid">
+            <figure style="margin:0">
+              <img src="s3.jpg" alt="S3 문을 열어 손 내밀기" onerror="this.style.display='none';document.getElementById('m3f').style.display='block'">
+              <div id="m3f" class="note no-print" style="display:none">이미지 <b>s3.jpg</b> 를 이 HTML과 같은 폴더에 두면 표시됩니다.</div>
+            </figure>
+            <div>
+              <table style="margin-top:0">
+                <tr><th style="width:78px">카메라</th><td>낮은 눈높이에서 고정 (low eye-level, static)</td></tr>
+                <tr><th>피사체</th><td>지민이 손을 천천히 내밀고, 고양이가 조심스레 고개를 듦</td></tr>
+                <tr><th>분위기</th><td>우산 위 빗방울 튐, 문틈 불빛, 물웅덩이 파문</td></tr>
+                <tr><th>소리</th><td>우산에 떨어지는 빗소리 + 고양이 울음 한 번</td></tr>
+                <tr><th>고정</th><td>배경 건물·문틀</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="prompt-en"><span class="lbl">복사용 프롬프트</span>카메라는 낮은 눈높이에서 고정 (low eye-level, static). 제빵사가 우산을 든 채 고양이에게 손을 천천히 내밀고, 고양이가 조심스럽게 고개를 든다. 투명 우산 위로 빗방울이 튀고, 열린 문틈으로 실내의 따뜻한 불빛이 새어 나온다. 바닥 물웅덩이에 작은 파문이 인다. 배경은 그대로 유지. 소리: 우산에 떨어지는 빗소리, 작은 고양이 울음 한 번.</div>
+        </div>
+      </div>
+
+      <!-- S4 -->
+      <div class="sample">
+        <div class="bar">✔ S4 · 실내에서 닦아주기 → 영상 &nbsp;|&nbsp; <span class="pill cam">카메라 느린 줌인</span></div>
+        <div class="body">
+          <div class="scene-grid">
+            <figure style="margin:0">
+              <img src="s4.jpg" alt="S4 실내에서 닦아주기" onerror="this.style.display='none';document.getElementById('m4f').style.display='block'">
+              <div id="m4f" class="note no-print" style="display:none">이미지 <b>s4.jpg</b> 를 이 HTML과 같은 폴더에 두면 표시됩니다.</div>
+            </figure>
+            <div>
+              <table style="margin-top:0">
+                <tr><th style="width:78px">카메라</th><td>고양이 쪽으로 아주 천천히 다가감 (slow push-in)</td></tr>
+                <tr><th>피사체</th><td>지민이 수건으로 닦아줌 / 고양이 눈 깜빡이며 편안해함</td></tr>
+                <tr><th>분위기</th><td>갓 구운 빵에서 김이 모락모락 피어오름</td></tr>
+                <tr><th>소리</th><td>고양이 골골 소리 + 멀리 빗소리</td></tr>
+                <tr><th>고정</th><td>배경 선반</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="prompt-en"><span class="lbl">복사용 프롬프트</span>카메라가 고양이 쪽으로 아주 천천히 다가간다 (slow push-in). 제빵사가 수건으로 젖은 고양이를 부드럽게 닦아주고, 고양이는 눈을 천천히 깜빡이며 편안해한다. 옆에 놓인 갓 구운 빵에서 김이 모락모락 피어오른다. 배경 선반은 그대로. 따뜻한 호박색 빛, 포근한 분위기. 소리: 고양이가 골골거리는 소리, 멀리 빗소리.</div>
+        </div>
+      </div>
+
+      <!-- S5 -->
+      <div class="sample">
+        <div class="bar">✔ S5 · 나란히 창밖 보기 · 엔딩 → 영상 &nbsp;|&nbsp; <span class="pill cam">카메라 느린 줌아웃</span></div>
+        <div class="body">
+          <div class="scene-grid">
+            <figure style="margin:0">
+              <img src="S5.jpg" alt="S5 나란히 창밖 보기 엔딩" onerror="this.style.display='none';document.getElementById('m5f').style.display='block'">
+              <div id="m5f" class="note no-print" style="display:none">이미지 <b>S5.jpg</b> 를 이 HTML과 같은 폴더에 두면 표시됩니다.</div>
+            </figure>
+            <div>
+              <table style="margin-top:0">
+                <tr><th style="width:78px">카메라</th><td>아주 천천히 뒤로 물러남 (slow pull-out) — 엔딩용</td></tr>
+                <tr><th>피사체</th><td>고양이 꼬리 살랑 / 지민 잔잔한 숨결</td></tr>
+                <tr><th>분위기</th><td>커피잔에서 김이 피어오름, 창밖 비 계속</td></tr>
+                <tr><th>소리</th><td>부드러운 빗소리 + 잔잔한 피아노</td></tr>
+                <tr><th>고정</th><td>두 사람 앉은 자세</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="prompt-en"><span class="lbl">복사용 프롬프트</span>카메라가 아주 천천히 뒤로 물러난다 (slow pull-out). 제빵사와 고양이가 나란히 앉아 창밖의 비를 바라본다. 고양이 꼬리가 살랑이고, 커피잔에서 김이 천천히 피어오른다. 창밖에는 여전히 비가 내린다. 두 사람의 앉은 자세는 그대로. 잔잔하고 포근한 엔딩. 소리: 부드러운 빗소리와 잔잔한 피아노 선율.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 이어붙이기 -->
+  <section class="page-break">
+    <div class="card">
+      <div class="step-head"><div class="step-num">C</div><h2>클립 이어붙이기 → 완성 영상<span class="sub">8초 × 5개를 하나의 이야기로</span></h2></div>
+      <p>씬별로 만든 8초 클립을 <b>순서대로 이어 붙이면</b> 완성 영상이 됩니다. 각 클립에서 필요한 부분만 잘라 쓰면 25초 안팎으로 다듬을 수 있습니다.</p>
+      <ul class="clean">
+        <li><b>순서대로 배치</b> — S1 → S2 → S3 → S4 → S5 순으로 타임라인에 올립니다.</li>
+        <li><b>앞뒤 여백 다듬기</b> — 각 클립에서 흔들리거나 어색한 앞·뒤 몇 초를 잘라냅니다.</li>
+        <li><b>연결</b> — 컷(바로 전환) 또는 짧은 디졸브(서서히 겹침)로 자연스럽게 잇습니다.</li>
+        <li><b>소리 정리</b> — 클립마다 들어간 소리가 튀면, 배경음악(BGM) 하나를 전체에 깔아 통일합니다.</li>
+      </ul>
+      <div class="tip"><b>편집 도구</b> 휴대폰은 <b>CapCut·블로(VLLO)</b>, PC는 <b>클립챔프·캡컷·프리미어</b> 등 익숙한 것 아무거나 좋습니다. 컷 편집만 할 줄 알면 충분합니다.</div>
+      <div class="note"><b>심화 · 장면 확장(Scene Extension)</b> Google의 <b>Flow</b>에서는 8초 클립의 마지막 장면을 이어받아 계속 늘려 1분 이상 연결 영상도 만들 수 있습니다. 지금 실습은 <b>8초 클립을 편집으로 잇는</b> 방식으로 충분합니다.</div>
+    </div>
+  </section>
+
+  <!-- 문제 해결 -->
+  <section class="page-break">
+    <div class="card">
+      <h2>자주 겪는 문제와 해결</h2>
+      <table>
+        <tr><th style="width:220px">증상</th><th>해결</th></tr>
+        <tr><td>얼굴·손이 흐물거리거나 바뀐다</td><td>움직임을 줄이세요. <span class="mono">slowly</span>·<span class="mono">subtle</span>를 넣고, 카메라는 <b>고정</b>으로. 인물 동작은 "눈 깜빡임" 정도로 작게.</td></tr>
+        <tr><td>화면 전체가 너무 출렁인다</td><td>한 클립에 움직임이 너무 많은 경우. <b>움직임 하나</b>만 남기고 "배경은 그대로"를 추가.</td></tr>
+        <tr><td>고양이/사물이 이상하게 늘어난다</td><td>그 대상은 "천천히", 나머지는 "고정"으로 지정. 안 되면 카메라만 살짝 움직이고 피사체는 정지.</td></tr>
+        <tr><td>클립마다 분위기가 제각각</td><td>속도·색감·소리를 비슷하게 통일. 마지막에 <b>BGM 하나</b>로 전체를 묶어줍니다.</td></tr>
+        <tr><td>원하는 움직임이 안 나온다</td><td>결과가 매번 다릅니다. 표현을 바꿔(예: "zoom in"→"천천히 다가간다") <b>2~3번</b> 다시 생성해 고릅니다.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 체크리스트 -->
+  <section class="page-break">
+    <div class="card">
+      <h2>완성 체크리스트</h2>
+      <p class="muted small">아래 순서대로 되었는지 확인하며 진행하세요.</p>
+      <ul class="clean">
+        <li>씬별 이미지(S1~S5)가 준비돼 있다</li>
+        <li>씬마다 움직임 프롬프트(카메라·피사체·분위기·소리)를 정했다</li>
+        <li>각 클립은 "움직임 하나 + 고정할 것"으로 단순하게 설계했다</li>
+        <li>Gemini로 5개 클립(각 8초)을 생성했다</li>
+        <li>클립들의 속도·색감·분위기가 서로 통일된다</li>
+        <li>순서대로 이어 붙이고 앞뒤를 다듬었다</li>
+        <li>BGM/소리를 정리해 완성 영상을 내보냈다</li>
+      </ul>
+      <div class="tip" style="margin-top:18px"><b>수고했습니다!</b> 스토리 → 이미지 → 영상까지, 한 편의 짧은 이야기 영상을 스스로 만들었습니다. 다른 이야기로 같은 과정을 반복하면 금세 익숙해집니다.</div>
+    </div>
+  </section>
+
+  <footer>
+    생성형 AI 동영상 만들기 · 이미지 → 영상 (Gemini · Veo) · 평생학습지원센터<br>
+    <span class="small muted">사양은 2026년 7월 기준이며 서비스 업데이트에 따라 달라질 수 있습니다.</span>
+  </footer>
+</div>
+
+</body>
+</html>
